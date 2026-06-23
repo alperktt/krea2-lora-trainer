@@ -28,10 +28,14 @@ The trainer code is MIT licensed. Vendored Krea OSS reference code remains attri
 - Linux + NVIDIA CUDA GPU recommended.
 - Tested locally on RTX 3090 24GB.
 - Python environment compatible with Krea 2 OSS dependencies.
-- Krea 2 RAW/Base checkpoint path, e.g.:
+- Krea 2 RAW/Base checkpoint path, downloaded automatically from HuggingFace if missing.
+  Configure in `config.yaml`:
 
-```text
-/home/alper/Downloads/watering-hole/raw.safetensors
+```yaml
+model:
+  raw_checkpoint: models/raw.safetensors  # local path (auto-created on download)
+  hf_repo: AlperKTS/krea2-lora-trainer-assets
+  hf_filename: raw.safetensors
 ```
 
 The original local experiment used the Krea OSS environment here:
@@ -187,6 +191,7 @@ The UI writes a config and launches `train_krea2_lora.py` as a subprocess, prese
 - [x] Checkpoint sampling grid against Turbo.
 - [x] Basic resume-from-LoRA weights.
 - [x] Minimal Gradio UI wrapper.
+- [x] Auto-download RAW/Base checkpoint from HuggingFace if missing.
 - [ ] Save optimizer/scheduler state for true resume.
 - [ ] ComfyUI LoRA converter / loader compatibility.
 - [ ] Dataset captioning and image preview UI.

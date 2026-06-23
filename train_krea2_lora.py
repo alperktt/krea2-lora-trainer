@@ -32,6 +32,9 @@ from safetensors.torch import load_file, save_file
 from torch.utils.data import DataLoader, Dataset
 from tqdm import tqdm
 
+DEFAULT_TRAINING_ASSET_REPO = "AlperKTS/krea2-lora-trainer-assets"
+DEFAULT_RAW_FILENAME = "raw.safetensors"
+
 ROOT = Path(__file__).resolve().parent
 KREA_VENDOR = ROOT / "vendor" / "krea2_oss"
 sys.path.insert(0, str(KREA_VENDOR))
@@ -372,6 +375,30 @@ def make_optimizer(name: str, params, lr: float, weight_decay: float):
     raise ValueError(f"Unsupported optimizer: {name}")
 
 
+def resolve_checkpoint(cfg: dict) -> str:
+    """Return local RAW checkpoint path, downloading from HF if configured/missing."""
+    model_cfg = cfg.get("model", {})
+    raw_checkpoint = Path(str(model_cfg.get("raw_checkpoint", "models/raw.safetensors"))).expanduser()
+    if not raw_checkpoint.is_absolute():
+        raw_checkpoint = ROOT / raw_checkpoint
+    if raw_checkpoint.exists():
+        return str(raw_checkpoint)
+
+    repo = model_cfg.get("hf_repo", DEFAULT_TRAINING_ASSET_REPO)
+    filename = model_cfg.get("hf_filename", DEFAULT_RAW_FILENAME)
+    print(f"[download] RAW checkpoint not found at {raw_checkpoint}")
+    print(f"[download] downloading {repo}/{filename}")
+    try:
+        from huggingface_hub import hf_hub_download
+    except ImportError as e:
+        raise RuntimeError("huggingface_hub is required for auto-download. Install it or set model.raw_checkpoint to an existing file.") from e
+    raw_checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    downloaded = Path(hf_hub_download(repo_id=repo, filename=filename, local_dir=str(raw_checkpoint.parent), local_dir_use_symlinks=False))
+    if downloaded.resolve() != raw_checkpoint.resolve():
+        raw_checkpoint.write_bytes(downloaded.read_bytes())
+    return str(raw_checkpoint)
+
+
 def train(cfg: dict, dry_run: bool = False, inspect_only: bool = False):
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU required for this trainer")
@@ -395,7 +422,8 @@ def train(cfg: dict, dry_run: bool = False, inspect_only: bool = False):
     loader = DataLoader(CachedDataset(cache), batch_size=int(cfg["train"].get("batch_size", 1)), shuffle=True, collate_fn=cached_collate)
 
     print("[model] loading Krea 2 RAW/Base MMDiT")
-    model = load_mmdit(cfg["model"]["raw_checkpoint"], dtype=dtype, device=device, fp8_base=bool(cfg["train"].get("fp8_base", True)))
+    raw_checkpoint = resolve_checkpoint(cfg)
+    model = load_mmdit(raw_checkpoint, dtype=dtype, device=device, fp8_base=bool(cfg["train"].get("fp8_base", True)))
     model.gradient_checkpointing = bool(cfg["train"].get("gradient_checkpointing", True))
     for p in model.parameters():
         p.requires_grad_(False)

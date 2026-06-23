@@ -1,5 +1,7 @@
 model:
-  raw_checkpoint: /home/alper/Downloads/watering-hole/raw.safetensors
+  raw_checkpoint: models/raw.safetensors
+  hf_repo: AlperKTS/krea2-lora-trainer-assets
+  hf_filename: raw.safetensors
   dtype: bf16
 
 dataset:
