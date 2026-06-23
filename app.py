@@ -25,8 +25,10 @@ except ImportError as e:  # pragma: no cover
     raise SystemExit("Gradio is not installed. Install with: pip install gradio") from e
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_RAW = "/home/alper/Downloads/watering-hole/raw.safetensors"
-DEFAULT_DATASET = "/home/alper/Desktop/train"
+DEFAULT_RAW = "models/raw.safetensors"
+DEFAULT_DATASET = "data/example-character"
+DEFAULT_HF_REPO = "AlperKTS/krea2-lora-trainer-assets"
+DEFAULT_HF_FILENAME = "raw.safetensors"
 RUNS = ROOT / "runs"
 RUNS.mkdir(exist_ok=True)
 _proc: subprocess.Popen | None = None
@@ -36,7 +38,7 @@ _log_path: Path | None = None
 def write_config(name, raw_checkpoint, dataset, trigger, caption, resolution, steps, save_every, lr, rank, alpha, resume_lora, resume_step):
     run_dir = RUNS / name
     cfg = {
-        "model": {"raw_checkpoint": raw_checkpoint, "dtype": "bf16"},
+        "model": {"raw_checkpoint": raw_checkpoint, "hf_repo": DEFAULT_HF_REPO, "hf_filename": DEFAULT_HF_FILENAME, "dtype": "bf16"},
         "dataset": {
             "path": dataset,
             "caption_ext": ".txt",
@@ -123,11 +125,11 @@ def tail_log(lines=80):
 with gr.Blocks(title="Krea 2 LoRA Trainer") as demo:
     gr.Markdown("# Krea 2 LoRA Trainer\nTrain LoRAs on Krea 2 RAW/Base, apply them on Turbo. Proven local CLI path wrapped in a small UI.")
     with gr.Row():
-        name = gr.Textbox(value="yelizk2", label="Run name")
-        trigger = gr.Textbox(value="yelizk2", label="Trigger word")
+        name = gr.Textbox(value="my-character", label="Run name")
+        trigger = gr.Textbox(value="k2trigger", label="Trigger word")
     raw = gr.Textbox(value=DEFAULT_RAW, label="RAW/Base checkpoint path")
     dataset = gr.Textbox(value=DEFAULT_DATASET, label="Dataset folder")
-    caption = gr.Textbox(value="a portrait photo of yelizk2 woman, realistic character, detailed face", label="Default caption")
+    caption = gr.Textbox(value="a portrait photo of k2trigger person, realistic character, detailed face", label="Default caption")
     with gr.Row():
         resolution = gr.Number(value=512, precision=0, label="Resolution")
         steps = gr.Number(value=1500, precision=0, label="Total steps")

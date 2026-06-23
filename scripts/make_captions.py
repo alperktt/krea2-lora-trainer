@@ -5,22 +5,23 @@ import argparse
 IMAGE_EXTS = {'.png','.jpg','.jpeg','.webp','.bmp'}
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--dataset', default='/home/alper/Desktop/train')
-ap.add_argument('--trigger', default='yelizk2')
-ap.add_argument('--caption', default='a portrait photo of {trigger} woman, realistic character, detailed face')
-ap.add_argument('--overwrite', action='store_true')
+ap.add_argument('--dataset', default='data/example')
+ap.add_argument('--trigger', default='k2trigger')
+ap.add_argument('--concept', default='subject', help='person, character, style, object, product, etc.')
+ap.add_argument('--caption', default=None, help='Full caption template. Use {trigger} and {concept}.')
 args = ap.parse_args()
-root = Path(args.dataset)
-written = 0
-for p in sorted(root.iterdir()):
-    if not p.is_file() or p.suffix.lower() not in IMAGE_EXTS:
+root=Path(args.dataset)
+if args.caption:
+    caption=args.caption.format(trigger=args.trigger, concept=args.concept)
+else:
+    caption=f'a high quality image of {args.trigger} {args.concept}'
+count=0
+for img in sorted(root.iterdir() if root.exists() else []):
+    if img.suffix.lower() not in IMAGE_EXTS:
         continue
-    cap = p.with_suffix('.txt')
-    if cap.exists() and not args.overwrite:
-        print('skip', cap)
-        continue
-    text = args.caption.format(trigger=args.trigger)
-    cap.write_text(text + '\n', encoding='utf-8')
-    print('write', cap, '::', text)
-    written += 1
-print('written', written)
+    txt=img.with_suffix('.txt')
+    if not txt.exists():
+        txt.write_text(caption+'\n', encoding='utf-8')
+        count+=1
+print(f'wrote {count} captions in {root}')
+print(f'caption: {caption}')

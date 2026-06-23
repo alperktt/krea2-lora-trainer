@@ -146,10 +146,10 @@ def make_contact_sheet(paths: list[Path], out_path: Path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--turbo", default="/home/alper/Downloads/watering-hole/turbo.safetensors")
-    ap.add_argument("--lora-dir", default="/home/alper/Desktop/train/krea2-lora-trainer/outputs/yelizk2_quick_200")
-    ap.add_argument("--out-dir", default="/home/alper/Desktop/train/krea2-lora-trainer/outputs/yelizk2_quick_200_samples")
-    ap.add_argument("--prompt", default="a portrait photo of yelizk2 woman, realistic character, detailed face, soft studio lighting")
+    ap.add_argument("--turbo", default="models/turbo.safetensors")
+    ap.add_argument("--lora-dir", default="outputs/example-concept")
+    ap.add_argument("--out-dir", default="outputs/example-concept-samples")
+    ap.add_argument("--prompt", default="a high quality image of k2trigger subject, studio lighting, detailed")
     ap.add_argument("--width", type=int, default=512)
     ap.add_argument("--height", type=int, default=512)
     ap.add_argument("--steps", type=int, default=8)
