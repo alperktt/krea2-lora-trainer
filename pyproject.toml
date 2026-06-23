@@ -1,0 +1,25 @@
+[project]
+name = "krea2-lora-trainer"
+version = "0.1.0"
+description = "Isolated Krea 2 RAW/Base LoRA trainer for local character LoRAs"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.9.0",
+    "transformers==4.57.1",
+    "diffusers>=0.39.0.dev0",
+    "safetensors>=0.4.0",
+    "pillow>=10.0.0",
+    "einops>=0.7.0",
+    "pyyaml>=6.0",
+    "tqdm>=4.66.0",
+    "gradio>=4.0.0",
+    "bitsandbytes>=0.43.0; platform_system == 'Linux'",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]

@@ -1,0 +1,12 @@
+# Use with Python >=3.12. For RTX 3090, install torch from the CUDA wheel index used by your environment.
+# The existing /home/alper/Downloads/watering-hole/.venv already has compatible deps.
+torch>=2.9.0
+transformers==4.57.1
+diffusers>=0.39.0.dev0
+safetensors>=0.4.0
+pillow>=10.0.0
+einops>=0.7.0
+pyyaml>=6.0
+gradio>=4.0.0
+bitsandbytes>=0.43.0; platform_system == "Linux"
+tqdm>=4.66.0

@@ -1,0 +1,43 @@
+model:
+  raw_checkpoint: /home/alper/Downloads/watering-hole/raw.safetensors
+  dtype: bf16
+
+dataset:
+  path: /home/alper/Desktop/train
+  caption_ext: .txt
+  default_caption: "a portrait photo of yelizk2 woman, realistic character, detailed face"
+  resolution: 512
+  center_crop: true
+  trigger_word: yelizk2
+
+lora:
+  rank: 16
+  alpha: 16
+  dropout: 0.0
+  include_text_fusion: false
+  # attention_only is safest for first run; add mlp after confirming VRAM/quality.
+  target_modules:
+    - attn.wq
+    - attn.wk
+    - attn.wv
+    - attn.wo
+
+train:
+  output_dir: /home/alper/Desktop/train/krea2-lora-trainer/outputs/yelizk2
+  cache_dir: /home/alper/Desktop/train/krea2-lora-trainer/cache/yelizk2
+  seed: 42
+  steps: 1200
+  batch_size: 1
+  gradient_accumulation_steps: 4
+  learning_rate: 0.00005
+  optimizer: adamw8bit
+  weight_decay: 0.0
+  save_every: 200
+  log_every: 5
+  cache_latents: true
+  cache_text: true
+  fp8_base: true
+  gradient_checkpointing: true
+  timestep_sampling: uniform
+  min_timestep: 0.001
+  max_timestep: 1.0
